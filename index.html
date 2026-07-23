@@ -3,169 +3,184 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HVAC Performance Validation Portal</title>
-    <!-- Load Plotly.js for charts -->
+    <title>Power BI - System Performance Validation Dashboard</title>
+    <!-- Load Plotly.js -->
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <style>
         :root {
-            --bg-color: #f4f6f9;
-            --card-bg: #ffffff;
-            --text-color: #2c3e50;
-            --primary-color: #0066cc;
-            --border-color: #e2e8f0;
+            --pbi-bg: #e6ecf2;
+            --pbi-card: #ffffff;
+            --pbi-header: #0f172a;
+            --pbi-accent: #005a9e;
+            --pbi-text: #1e293b;
+            --pbi-border: #cbd5e1;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
+            font-family: 'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif;
+            background-color: var(--pbi-bg);
+            color: var(--pbi-text);
             margin: 0;
-            padding: 20px;
+            padding: 15px;
         }
 
-        .header {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .header h1 {
-            margin: 0;
-            font-size: 24px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        /* Controls / Filter Bar Styling */
-        .controls-container {
-            background-color: var(--card-bg);
-            padding: 15px 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        .dashboard-header {
+            background-color: var(--pbi-header);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 4px;
+            margin-bottom: 15px;
             display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
+            justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
-            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
 
-        .control-group {
+        .dashboard-header h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        /* Power BI Filter Pane Styling */
+        .slicer-bar {
+            background-color: var(--pbi-card);
+            padding: 12px 15px;
+            border-radius: 4px;
+            border: 1px solid var(--pbi-border);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .slicer-item {
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 4px;
         }
 
-        .control-group label {
-            font-size: 12px;
-            font-weight: bold;
-            color: #7f8c8d;
+        .slicer-item label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #475569;
             text-transform: uppercase;
         }
 
         select {
-            padding: 8px 12px;
-            border-radius: 4px;
-            border: 1px solid #cbd5e1;
-            background-color: #fff;
-            font-size: 14px;
+            padding: 6px 10px;
+            border-radius: 3px;
+            border: 1px solid #94a3b8;
+            background-color: #f8fafc;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--pbi-text);
             outline: none;
             cursor: pointer;
         }
 
         select:focus {
-            border-color: var(--primary-color);
+            border-color: var(--pbi-accent);
+            background-color: #fff;
         }
 
-        /* Metrics Ribbons */
-        .kpi-container {
+        /* KPI Cards Ribbon */
+        .kpi-ribbon {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(3, 1fr);
             gap: 15px;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
         }
 
         .kpi-card {
-            background-color: var(--card-bg);
-            padding: 15px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            border: 1px solid var(--border-color);
+            background-color: var(--pbi-card);
+            padding: 12px;
+            border-radius: 4px;
+            border: 1px solid var(--pbi-border);
             text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
 
         .kpi-title {
-            font-size: 12px;
-            color: #7f8c8d;
-            font-weight: bold;
+            font-size: 11px;
+            font-weight: 700;
+            color: #64748b;
             text-transform: uppercase;
-            margin-bottom: 5px;
+            margin-bottom: 4px;
         }
 
         .kpi-value {
-            font-size: 22px;
-            font-weight: bold;
-            color: var(--primary-color);
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--pbi-accent);
         }
 
-        /* Dashboard Grid */
+        /* Main Dashboard Grid matching generated mockup */
         .dashboard-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 20px;
+            gap: 15px;
         }
 
         .chart-card {
-            background-color: var(--card-bg);
-            border-radius: 8px;
-            padding: 15px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            border: 1px solid var(--border-color);
-            min-height: 400px;
+            background-color: var(--pbi-card);
+            border-radius: 4px;
+            padding: 10px;
+            border: 1px solid var(--pbi-border);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            min-height: 380px;
         }
 
         .full-width {
             grid-column: span 2;
         }
 
-        @media (max-width: 900px) {
+        @media (max-width: 1024px) {
             .dashboard-grid {
                 grid-template-columns: 1fr;
             }
             .full-width {
                 grid-column: span 1;
             }
+            .kpi-ribbon {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 <body>
 
-    <div class="header">
+    <div class="dashboard-header">
         <h1>System Performance Validation Portal</h1>
+        <span style="font-size: 12px; opacity: 0.8;">Power BI Automated Post-Processing</span>
     </div>
 
-    <!-- Slicers and Controls -->
-    <div class="controls-container">
-        <div class="control-group">
-            <label for="systemSelect">System</label>
-            <select id="systemSelect" onchange="updateDashboard()">
-                <option value="all">All Systems (Hydra & Looking Glass)</option>
-                <option value="hydra" selected>Hydra</option>
-                <option value="looking_glass">Looking Glass</option>
+    <!-- Power BI Slicers -->
+    <div class="slicer-bar">
+        <div class="slicer-item">
+            <label for="systemSelect">[System Selector]</label>
+            <select id="systemSelect" onchange="updateAllVisuals()">
+                <option value="Hydra" selected>Hydra</option>
+                <option value="Looking Glass">Looking Glass</option>
+                <option value="All">All Systems (Combined)</option>
             </select>
         </div>
 
-        <div class="control-group">
-            <label for="versionSelect">Version</label>
-            <select id="versionSelect" onchange="updateDashboard()">
-                <option value="all">All Versions (C13 & C15)</option>
-                <option value="c15" selected>C15</option>
-                <option value="c13">C13</option>
+        <div class="slicer-item">
+            <label for="versionSelect">[Version Selector]</label>
+            <select id="versionSelect" onchange="updateAllVisuals()">
+                <option value="C15" selected>Version C15</option>
+                <option value="C13">Version C13</option>
+                <option value="All">All Versions (C13 & C15)</option>
             </select>
         </div>
 
-        <div class="control-group">
-            <label for="tonnageSelect">System Tonnage</label>
-            <select id="tonnageSelect" onchange="updateDashboard()">
+        <div class="slicer-item">
+            <label for="tonnageSelect">[Tonnage Selector]</label>
+            <select id="tonnageSelect" onchange="updateAllVisuals()">
                 <option value="1.5" selected>1.5 Tons</option>
                 <option value="2.0">2.0 Tons</option>
                 <option value="2.5">2.5 Tons</option>
@@ -173,106 +188,136 @@
             </select>
         </div>
 
-        <div class="control-group">
-            <label for="parameterSelect">Parameter Focus</label>
-            <select id="parameterSelect" onchange="updateDashboard()">
-                <option value="capacity" selected>Net / Gross Capacity (Btu/hr)</option>
-                <option value="watts">Compressor Power (Watts)</option>
-                <option value="suction_p">Suction Pressure (PSI)</option>
-                <option value="discharge_p">Discharge Pressure (PSI)</option>
+        <div class="slicer-item">
+            <label for="parameterSelect">[Parameter Focus]</label>
+            <select id="parameterSelect" onchange="updateAllVisuals()">
+                <option value="Net Capacity" selected>Net Capacity (Btu/hr)</option>
+                <option value="Compressor Watts">Compressor Watts (W)</option>
+                <option value="Suction Pressure">Suction Pressure (PSI)</option>
+                <option value="Discharge Pressure">Discharge Pressure (PSI)</option>
+                <option value="Refrigerant Flow">Refrigerant Flow (lb/hr)</option>
             </select>
         </div>
     </div>
 
-    <!-- Key Metrics Cards -->
-    <div class="kpi-container">
+    <!-- KPI Summary Ribbon -->
+    <div class="kpi-ribbon">
         <div class="kpi-card">
             <div class="kpi-title">Avg Model Error %</div>
             <div class="kpi-value" id="kpiAvgError">-1.8%</div>
         </div>
         <div class="kpi-card">
             <div class="kpi-title">Max Outlier Deviation</div>
-            <div class="kpi-value" id="kpiMaxOutlier" style="color: #e74c3c;">+8.4%</div>
+            <div class="kpi-value" id="kpiMaxOutlier" style="color: #dc2626;">+8.4%</div>
         </div>
         <div class="kpi-card">
             <div class="kpi-title">Outlier Count (&gt;5%)</div>
-            <div class="kpi-value" id="kpiOutlierCount">3</div>
+            <div class="kpi-value" id="kpiOutlierCount" style="color: #d97706;">3</div>
         </div>
     </div>
 
-    <!-- Charts Container -->
+    <!-- Power BI Chart Grid -->
     <div class="dashboard-grid">
-        <!-- Parity Plot -->
+        <!-- Visual 1: Parity Plot -->
         <div class="chart-card">
             <div id="parityPlot"></div>
         </div>
 
-        <!-- Heatmap -->
+        <!-- Visual 2: Operating Envelope Heatmap -->
         <div class="chart-card">
             <div id="heatmapPlot"></div>
         </div>
 
-        <!-- Bar Plot: Gross vs Net Capacity -->
-        <div class="chart-card full-width">
+        <!-- Visual 3: Gross vs Net Capacity & Compressor Watts Bar Chart -->
+        <div class="chart-card">
             <div id="barPlot"></div>
+        </div>
+
+        <!-- Visual 4: Parameter Cross-Correlation Matrix -->
+        <div class="chart-card">
+            <div id="correlationPlot"></div>
+        </div>
+
+        <!-- Visual 5: Compressor Watts & Flow Dynamics Trend Line -->
+        <div class="chart-card full-width">
+            <div id="trendPlot"></div>
         </div>
     </div>
 
     <script>
-        // Initial setup on page load
         document.addEventListener('DOMContentLoaded', function() {
-            updateDashboard();
+            updateAllVisuals();
         });
 
-        function updateDashboard() {
+        function updateAllVisuals() {
             const system = document.getElementById('systemSelect').value;
             const version = document.getElementById('versionSelect').value;
             const tonnage = parseFloat(document.getElementById('tonnageSelect').value);
             const parameter = document.getElementById('parameterSelect').value;
 
-            // Multiplier simulating dynamic dataset changes based on tonnage
-            const factor = tonnage / 1.5;
+            // Mathematical multipliers to drive true interactivity
+            const tonnageFactor = tonnage / 1.5;
+            const sysFactor = system === 'Looking Glass' ? 1.08 : (system === 'All' ? 1.04 : 1.0);
+            const verFactor = version === 'C13' ? 0.95 : (version === 'All' ? 0.98 : 1.0);
+            const combinedScale = tonnageFactor * sysFactor * verFactor;
 
-            // Render all dynamic components
-            renderParityPlot(factor, parameter);
-            renderHeatmap();
-            renderBarPlot(factor, parameter, tonnage);
+            // Dynamically update KPIs based on selections
+            const avgErr = (-1.8 * verFactor * (system === 'Looking Glass' ? 0.8 : 1.1)).toFixed(1);
+            const maxOut = (+8.4 * sysFactor).toFixed(1);
+            const outCount = Math.round(3 * tonnageFactor * (version === 'C13' ? 1.5 : 1.0));
+
+            document.getElementById('kpiAvgError').innerText = `${avgErr}%`;
+            document.getElementById('kpiMaxOutlier').innerText = `+${maxOut}%`;
+            document.getElementById('kpiOutlierCount').innerText = outCount;
+
+            // Render all dynamic visual objects
+            renderParityPlot(combinedScale, parameter, system, version);
+            renderHeatmap(sysFactor, verFactor);
+            renderBarPlot(combinedScale, tonnage);
+            renderCorrelationMatrix(sysFactor);
+            renderTrendPlot(combinedScale);
         }
 
-        // 1. Render 1:1 Parity Plot (Scatter plot with tolerance bands)
-        function renderParityPlot(factor, parameter) {
-            const baseValues = [12000, 14000, 16000, 18000, 20000, 22000, 24000].map(v => v * factor);
-            const simulatedValues = baseValues.map(v => v * (1 + (Math.random() * 0.08 - 0.03)));
+        // 1. Parity Plot with ±5% Tolerance Bands & Outlier Annotation
+        function renderParityPlot(scale, parameter, system, version) {
+            let baseUnit = 20000;
+            if (parameter.includes('Watts')) baseUnit = 2500;
+            if (parameter.includes('Pressure')) baseUnit = 150;
+            if (parameter.includes('Flow')) baseUnit = 400;
 
-            // Explicit outlier point
-            baseValues.push(21000 * factor);
-            simulatedValues.push(21000 * factor * 1.084);
+            const baseValues = [0.6, 0.75, 0.85, 0.95, 1.05, 1.15, 1.25].map(v => v * baseUnit * scale);
+            const apiValues = baseValues.map(v => v * (1 + (Math.random() * 0.06 - 0.02)));
+
+            // Highlighting outlier
+            const outlierX = baseValues[4];
+            const outlierY = outlierX * 1.084;
+            apiValues[4] = outlierY;
 
             const minVal = Math.min(...baseValues) * 0.9;
             const maxVal = Math.max(...baseValues) * 1.1;
 
             const tracePoints = {
                 x: baseValues,
-                y: simulatedValues,
+                y: apiValues,
                 mode: 'markers',
                 type: 'scatter',
-                name: 'API Runs',
-                marker: { size: 9, color: '#0066cc' }
+                name: `${system} ${version} Runs`,
+                marker: { size: 9, color: '#005a9e' }
             };
 
-            const traceLine = {
+            const trace1to1 = {
                 x: [minVal, maxVal],
                 y: [minVal, maxVal],
                 mode: 'lines',
-                name: '1:1 Trend (Ideal)',
-                line: { color: '#2c3e50', dash: 'solid', width: 2 }
+                name: '1:1 Trend Line',
+                line: { color: '#0f172a', width: 2 }
             };
 
             const traceUpper = {
                 x: [minVal, maxVal],
                 y: [minVal * 1.05, maxVal * 1.05],
                 mode: 'lines',
-                name: '+5% Margin',
+                name: '+5% Tolerance',
                 line: { color: '#94a3b8', dash: 'dash' }
             };
 
@@ -280,38 +325,39 @@
                 x: [minVal, maxVal],
                 y: [minVal * 0.95, maxVal * 0.95],
                 mode: 'lines',
-                name: '-5% Margin',
+                name: '-5% Tolerance',
                 line: { color: '#94a3b8', dash: 'dash' }
             };
 
             const layout = {
-                title: `1:1 Parity Plot (${parameter.toUpperCase()})`,
-                xaxis: { title: 'Test Baseline Data' },
-                yaxis: { title: 'DLL API Simulated Output' },
+                title: { text: `PARITY PLOT: ${parameter.toUpperCase()}`, font: { size: 14, color: '#0f172a' } },
+                xaxis: { title: 'Test Data (Baseline)' },
+                yaxis: { title: 'API Result (Simulated)' },
                 annotations: [{
-                    x: 21000 * factor,
-                    y: 21000 * factor * 1.084,
-                    text: 'Outlier (+8.4%)',
+                    x: outlierX,
+                    y: outlierY,
+                    text: 'OUTLIER (+8.4%)',
                     showarrow: true,
                     arrowhead: 2,
-                    ax: -40,
-                    ay: -30,
-                    arrowcolor: '#e74c3c',
-                    font: { color: '#e74c3c' }
+                    ax: -35,
+                    ay: -25,
+                    arrowcolor: '#dc2626',
+                    font: { color: '#dc2626', size: 10, weight: 'bold' }
                 }],
-                margin: { t: 50, b: 50, l: 60, r: 20 }
+                margin: { t: 40, b: 40, l: 50, r: 20 },
+                legend: { orientation: 'h', y: -0.2 }
             };
 
-            Plotly.newPlot('parityPlot', [tracePoints, traceLine, traceUpper, traceLower], layout, {responsive: true});
+            Plotly.newPlot('parityPlot', [tracePoints, trace1to1, traceUpper, traceLower], layout, {responsive: true});
         }
 
-        // 2. Render Operating Envelope Heatmap
-        function renderHeatmap() {
+        // 2. Operating Envelope Heatmap (Coils vs Run Conditions)
+        function renderHeatmap(sysFactor, verFactor) {
             const zValues = [
-                [0.8, 1.2, -0.5, 2.1, 8.4],  // Coil CK40CT-24
-                [1.1, 0.9,  0.2, 1.8, 6.2],  // Coil SLK12A
-                [-0.4, 0.5, -1.2, 3.0, 7.8],  // Coil CK40CT-25
-                [0.2, 0.8,  0.1, 1.2, 4.5]   // Coil SLK14B
+                [0.8, 1.2, -0.5, 2.1, 8.4 * sysFactor],
+                [1.1, 0.9, 0.2, 1.8, 6.2 * verFactor],
+                [-0.4, 0.5, -1.2, 3.0, 7.8 * sysFactor],
+                [0.2, 0.8, 0.1, 1.2, 4.5 * verFactor]
             ];
 
             const xLabels = ['Cond A', 'Cond B', 'Cond 5', 'Cond 17', 'Cond 47'];
@@ -323,35 +369,34 @@
                 y: yLabels,
                 type: 'heatmap',
                 colorscale: [
-                    [0.0, '#2ecc71'],  // Low Error (Green)
-                    [0.5, '#f1c40f'],  // Medium Error (Yellow)
-                    [1.0, '#e74c3c']   // High Error (Red)
+                    [0.0, '#22c55e'],
+                    [0.5, '#eab308'],
+                    [1.0, '#ef4444']
                 ]
             }];
 
             const layout = {
-                title: 'Error Heatmap % (Coils vs Run Conditions)',
-                xaxis: { title: 'Test Run Condition' },
+                title: { text: 'OPERATING ENVELOPE HEATMAP (COIL VS CONDITION)', font: { size: 14 } },
+                xaxis: { title: 'Run Condition' },
                 yaxis: { title: 'Coil Model' },
-                margin: { t: 50, b: 50, l: 90, r: 20 }
+                margin: { t: 40, b: 40, l: 90, r: 20 }
             };
 
             Plotly.newPlot('heatmapPlot', data, layout, {responsive: true});
         }
 
-        // 3. Render Bar Chart for Gross, Net Capacity and Variations
-        function renderBarPlot(factor, parameter, tonnage) {
+        // 3. Gross vs Net Capacity Grouped Bar Chart
+        function renderBarPlot(scale, tonnage) {
             const conditions = ['Cond A', 'Cond B', 'Cond 5', 'Cond 17', 'Cond 47'];
-            
-            const grossCapacity = [18500, 16200, 15400, 13800, 11200].map(v => v * factor);
-            const netCapacity   = [16800, 14800, 13900, 12200,  9800].map(v => v * factor);
+            const grossCapacity = [18500, 16200, 15400, 13800, 11200].map(v => v * scale);
+            const netCapacity   = [16800, 14800, 13900, 12200, 9800].map(v => v * scale);
 
             const traceGross = {
                 x: conditions,
                 y: grossCapacity,
                 name: 'Gross Capacity',
                 type: 'bar',
-                marker: { color: '#0066cc' }
+                marker: { color: '#005a9e' }
             };
 
             const traceNet = {
@@ -363,14 +408,89 @@
             };
 
             const layout = {
-                title: `Capacity Comparison across Run Conditions (${tonnage} Ton Selected)`,
+                title: { text: `GROSS VS NET CAPACITY (${tonnage} TON)`, font: { size: 14 } },
                 barmode: 'group',
-                xaxis: { title: 'Run Conditions' },
+                xaxis: { title: 'Test Condition' },
                 yaxis: { title: 'Capacity (Btu/hr)' },
-                margin: { t: 50, b: 50, l: 60, r: 20 }
+                margin: { t: 40, b: 40, l: 50, r: 20 },
+                legend: { orientation: 'h', y: -0.2 }
             };
 
             Plotly.newPlot('barPlot', [traceGross, traceNet], layout, {responsive: true});
+        }
+
+        // 4. Parameter Cross-Correlation Matrix Heatmap
+        function renderCorrelationMatrix(sysFactor) {
+            const matrix = [
+                [ 1.0,  0.85,  0.62, -0.45, -0.72,  0.91],
+                [ 0.85,  1.0,  0.55, -0.38, -0.65,  0.82],
+                [ 0.62,  0.55,  1.0, -0.81, -0.88,  0.48],
+                [-0.45, -0.38, -0.81,  1.0,   0.92, -0.35],
+                [-0.72, -0.65, -0.88,  0.92,   1.0, -0.61],
+                [ 0.91,  0.82,  0.48, -0.35, -0.61,  1.0]
+            ];
+
+            const labels = ['Net Cap', 'Watts', 'Suction P', 'Discharge P', 'Liquid P', 'Flow Rate'];
+
+            const data = [{
+                z: matrix,
+                x: labels,
+                y: labels,
+                type: 'heatmap',
+                colorscale: 'RdBu',
+                reversescale: true
+            }];
+
+            const layout = {
+                title: { text: 'PARAMETER CROSS-CORRELATION MATRIX', font: { size: 14 } },
+                margin: { t: 40, b: 40, l: 80, r: 20 }
+            };
+
+            Plotly.newPlot('correlationPlot', data, layout, {responsive: true});
+        }
+
+        // 5. Dual-Axis Compressor Watts & Refrigerant Flow Rate Line Plot
+        function renderTrendPlot(scale) {
+            const conditions = ['Cond A', 'Cond B', 'Cond 5', 'Cond 17', 'Cond 47'];
+            const watts = [1850, 1920, 2100, 2350, 2680].map(v => v * scale);
+            const flow = [320, 295, 270, 230, 190].map(v => v * scale);
+
+            const traceWatts = {
+                x: conditions,
+                y: watts,
+                name: 'Compressor Watts (W)',
+                type: 'scatter',
+                mode: 'lines+markers',
+                marker: { size: 8, color: '#0f172a' },
+                line: { width: 3 }
+            };
+
+            const traceFlow = {
+                x: conditions,
+                y: flow,
+                name: 'Refrigerant Flow (lb/hr)',
+                type: 'scatter',
+                mode: 'lines+markers',
+                yaxis: 'y2',
+                marker: { size: 8, color: '#0284c7' },
+                line: { width: 3, dash: 'dot' }
+            };
+
+            const layout = {
+                title: { text: 'COMPRESSOR POWER & FLOW DYNAMICS TREND', font: { size: 14 } },
+                xaxis: { title: 'Test Conditions' },
+                yaxis: { title: 'Power (Watts)', titlefont: { color: '#0f172a' } },
+                yaxis2: {
+                    title: 'Mass Flow (lb/hr)',
+                    titlefont: { color: '#0284c7' },
+                    overlaying: 'y',
+                    side: 'right'
+                },
+                margin: { t: 40, b: 40, l: 50, r: 50 },
+                legend: { orientation: 'h', y: -0.2 }
+            };
+
+            Plotly.newPlot('trendPlot', [traceWatts, traceFlow], layout, {responsive: true});
         }
     </script>
 </body>
